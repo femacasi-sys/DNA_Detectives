@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNA Detectives</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #0f1923;
+  color: #e8eaf6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hidden { display: none !important; }
+
+/* ── HEADER ── */
+#header {
+  width: 100%;
+  background: #1a2332;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #263547;
+}
+#header h1 { font-size: 1.2rem; color: #4CAF50; letter-spacing: 2px; }
+#score-display { font-size: 1rem; color: #FFC107; }
+#round-display { font-size: 0.9rem; color: #90caf9; }
+
+/* ── SCREENS ── */
+.screen {
+  width: 100%;
+  max-width: 960px;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ── WELCOME ── */
+#screen-welcome .logo {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #4CAF50;
+  letter-spacing: 4px;
+  text-shadow: 0 0 30px #4CAF5088;
+}
+#screen-welcome .subtitle {
+  font-size: 1.1rem;
+  color: #90caf9;
+  text-align: center;
+  max-width: 580px;
+  line-height: 1.6;
+}
+.rules-box {
+  background: #1a2332;
+  border: 1px solid #263547;
+  border-radius: 12px;
+  padding: 20px 28px;
+  max-width: 580px;
+  width: 100%;
+}
+.rules-box h3 { color: #FFC107; margin-bottom: 12px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
+.rules-box ol { padding-left: 20px; }
+.rules-box li { margin: 8px 0; line-height: 1.5; color: #b0bec5; font-size: 0.95rem; }
+.rules-box li strong { color: #e8eaf6; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 14px 36px;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  letter-spacing: 1px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: #4CAF50; color: #0f1923; box-shadow: 0 4px 16px #4CAF5044; }
+.btn-primary:hover { background: #66BB6A; box-shadow: 0 4px 24px #4CAF5066; }
+.btn-secondary { background: #263547; color: #e8eaf6; }
+.btn-secondary:hover { background: #2e4060; }
+.btn-reveal { background: #FFC107; color: #0f1923; box-shadow: 0 4px 16px #FFC10744; }
+.btn-reveal:hover { background: #FFD54F; }
+
+/* ── ROUND SCREEN ── */
+.round-title {
+  font-size: 0.85rem;
+  color: #90caf9;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.round-desc {
+  font-size: 1rem;
+  color: #b0bec5;
+  text-align: center;
+  max-width: 620px;
+  line-height: 1.5;
+}
+
+/* ── REFERENCE BOX ── */
+.ref-box {
+  background: #1a2332;
+  border: 1px solid #4CAF5044;
+  border-radius: 12px;
+  padding: 16px 20px;
+  width: 100%;
+}
+.ref-box .label {
+  font-size: 0.75rem;
+  color: #4CAF50;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.sequence {
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0f1923;
+}
+.base-A { background: #4CAF50; }
+.base-T { background: #F44336; }
+.base-C { background: #2196F3; }
+.base-G { background: #FFC107; }
+
+/* alignment colors */
+.base.match   { outline: 3px solid #4CAF50; }
+.base.mismatch { background: #b71c1c !important; color: #fff; outline: 3px solid #f44336; }
+
+/* ── RANKING AREA ── */
+.ranking-instruction {
+  font-size: 0.9rem;
+  color: #FFC107;
+  text-align: center;
+}
+
+.slots-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.slot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.slot-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #90caf9;
+  min-width: 120px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.slot-label.slot-1 { color: #4CAF50; }
+.slot-label.slot-2 { color: #FFC107; }
+.slot-label.slot-3 { color: #F44336; }
+
+.drop-zone {
+  flex: 1;
+  min-height: 64px;
+  border: 2px dashed #263547;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.drop-zone.drag-over { border-color: #90caf9; background: #1e2d3d; }
+.drop-zone.slot-1-zone { border-color: #4CAF5044; }
+.drop-zone.slot-2-zone { border-color: #FFC10744; }
+.drop-zone.slot-3-zone { border-color: #F4433644; }
+.drop-zone.filled { border-style: solid; }
+
+.card-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  width: 100%;
+}
+
+/* ── SEQUENCE CARD ── */
+.seq-card {
+  background: #1a2332;
+  border: 2px solid #263547;
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: grab;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  user-select: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.seq-card:hover { border-color: #4a6fa5; box-shadow: 0 4px 16px #0008; }
+.seq-card.dragging { opacity: 0.5; border-color: #90caf9; }
+.seq-card .card-name { font-size: 0.75rem; color: #90caf9; letter-spacing: 1px; margin-bottom: 8px; }
+.seq-card .sequence { font-size: 0.85rem; flex-wrap: nowrap; }
+.seq-card .base { width: 22px; height: 22px; font-size: 0.75rem; flex-shrink: 0; }
+
+/* revealed state */
+.seq-card.correct-place { border-color: #4CAF50; }
+.seq-card.wrong-place   { border-color: #F44336; }
+.identity-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #263547;
+  color: #FFC107;
+}
+.align-row {
+  margin-top: 8px;
+  font-size: 0.65rem;
+  color: #607d8b;
+  letter-spacing: 1px;
+}
+
+/* ── SCORE POPUP ── */
+.score-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: #1a2332;
+  border: 2px solid #4CAF50;
+  border-radius: 20px;
+  padding: 32px 48px;
+  text-align: center;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.score-popup.show { transform: translate(-50%, -50%) scale(1); }
+.score-popup h2 { color: #4CAF50; font-size: 1.8rem; margin-bottom: 8px; }
+.score-popup .points { font-size: 3rem; font-weight: 900; color: #FFC107; }
+.score-popup .explanation { color: #b0bec5; font-size: 0.9rem; margin-top: 8px; max-width: 340px; }
+
+/* ── RESULTS ── */
+#screen-results .final-score {
+  font-size: 4rem;
+  font-weight: 900;
+  color: #FFC107;
+}
+#screen-results .final-label { color: #90caf9; font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; }
+.concept-box {
+  background: #1a2332;
+  border: 1px solid #263547;
+  border-radius: 12px;
+  padding: 20px 24px;
+  max-width: 620px;
+  width: 100%;
+}
+.concept-box h3 { color: #4CAF50; margin-bottom: 10px; }
+.concept-box p { color: #b0bec5; line-height: 1.6; font-size: 0.95rem; }
+
+/* ── TUTORIAL OVERLAY ── */
+.tutorial-hint {
+  background: #263547;
+  border-left: 4px solid #FFC107;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  color: #FFC107;
+  max-width: 620px;
+  width: 100%;
+}
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #90caf9;
+}
+.legend-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+/* ── EQUATION BOX ── */
+.equation-box {
+  margin-top: 10px;
+  background: #0f1923;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+}
+.eq-counts {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.eq-match  { color: #4CAF50; font-weight: 700; }
+.eq-miss   { color: #F44336; font-weight: 700; }
+.eq-total  { color: #90caf9; }
+.eq-formula {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+  color: #e8eaf6;
+  border-top: 1px solid #263547;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.eq-result {
+  color: #FFC107;
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+/* ── BLAST SCREEN ── */
+#screen-blast { max-width: 900px; }
+.blast-terminal {
+  width: 100%;
+  background: #0a0f0a;
+  border: 1px solid #1a3a1a;
+  border-radius: 12px;
+  padding: 20px 24px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+}
+.blast-terminal .term-title { color: #4CAF50; font-size: 1rem; font-weight: 700; margin-bottom: 4px; letter-spacing: 1px; }
+.blast-terminal .term-sub   { color: #388E3C; margin-bottom: 16px; font-size: 0.75rem; }
+.fasta-box {
+  background: #060d06; border: 1px solid #2e7d32; border-radius: 8px;
+  padding: 14px 16px; font-family: 'Courier New', monospace; margin-bottom: 8px; position: relative;
+}
+.fasta-header { color: #66BB6A; font-size: 0.8rem; }
+.fasta-seq { color: #e8eaf6; font-size: 0.85rem; word-break: break-all; letter-spacing: 1px; margin-top: 4px; }
+.copy-btn {
+  position: absolute; top: 10px; right: 10px;
+  background: #1b5e20; border: none; color: #a5d6a7;
+  padding: 4px 10px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-family: 'Courier New', monospace;
+}
+.copy-btn:hover { background: #2e7d32; }
+.copy-btn.copied { background: #4CAF50; color: #0f1923; }
+.blast-textarea-label { color: #81c784; font-size: 0.78rem; margin: 12px 0 6px; }
+#blast-query {
+  width: 100%; background: #060d06; border: 1px solid #2e7d32; border-radius: 6px;
+  color: #e8eaf6; font-family: 'Courier New', monospace; font-size: 0.82rem;
+  padding: 10px 12px; resize: vertical; min-height: 80px; outline: none;
+}
+#blast-query:focus { border-color: #4CAF50; }
+.blast-error {
+  color: #f44336; font-size: 0.8rem; margin-top: 8px;
+  padding: 8px 12px; background: #1a0000; border-radius: 4px; border-left: 3px solid #f44336;
+}
+.blast-log { color: #66BB6A; font-size: 0.8rem; line-height: 1.8; }
+.blast-log .log-step { opacity: 0; transition: opacity 0.3s; }
+.blast-log .log-step.visible { opacity: 1; }
+.blast-progress-bar { width: 100%; height: 8px; background: #1b3a1b; border-radius: 4px; margin: 12px 0; overflow: hidden; }
+.blast-progress-fill { height: 100%; background: #4CAF50; width: 0%; transition: width 0.4s ease; border-radius: 4px; }
+.blast-results-header { color: #81c784; margin: 16px 0 8px; font-size: 0.8rem; border-bottom: 1px solid #1a3a1a; padding-bottom: 4px; }
+.blast-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.blast-table th { color: #4CAF50; text-align: left; padding: 4px 8px; border-bottom: 1px solid #1a3a1a; font-weight: normal; white-space: nowrap; }
+.blast-table td { padding: 5px 8px; border-bottom: 1px dashed #0f1f0f; color: #b0bec5; vertical-align: middle; }
+.blast-table tr:hover td { background: #0d1f0d; }
+.blast-org { color: #e8eaf6; font-style: italic; }
+.blast-score { color: #FFC107; font-weight: 700; }
+.blast-evalue { color: #90caf9; }
+.blast-identity { color: #4CAF50; font-weight: 700; }
+.blast-identity.low { color: #F44336; }
+.blast-identity.mid { color: #FFC107; }
+.blast-detail-btn {
+  background: none; border: 1px solid #2e7d32; color: #66BB6A;
+  padding: 2px 8px; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-family: 'Courier New', monospace;
+}
+.blast-detail-btn:hover { background: #1b3a1b; }
+.blast-alignment {
+  display: none; background: #060d06; border: 1px solid #1a3a1a; border-radius: 6px;
+  padding: 12px 16px; margin: 2px 0 8px; font-size: 0.75rem;
+}
+.blast-alignment.open { display: block; }
+.aln-score { color: #81c784; margin-bottom: 8px; }
+.aln-row { display: flex; gap: 8px; margin: 2px 0; }
+.aln-tag  { color: #388E3C; width: 50px; flex-shrink: 0; font-family: 'Courier New', monospace; }
+.aln-pos  { color: #4a6f4a; width: 24px; flex-shrink: 0; font-family: 'Courier New', monospace; text-align: right; }
+.aln-seq  { font-family: 'Courier New', monospace; letter-spacing: 1px; white-space: pre; }
+
+/* ── DRAG-DROP / QUIZ CONTAINERS ── */
+#drag-drop-ui, #quiz-ui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+.quiz-prompt {
+  font-size: 1rem;
+  color: #e8eaf6;
+  text-align: center;
+  max-width: 620px;
+  line-height: 1.6;
+  padding: 0 8px;
+}
+.quiz-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.quiz-option-btn {
+  padding: 12px 32px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: 2px solid #263547;
+  border-radius: 8px;
+  background: #1a2332;
+  color: #e8eaf6;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  min-width: 96px;
+  letter-spacing: 0.5px;
+}
+.quiz-option-btn:hover:not(:disabled) { border-color: #42a5f5; background: #0d1e2e; }
+.quiz-option-btn:disabled { cursor: default; }
+.quiz-option-btn.correct { border-color: #4CAF50; background: #1a3a1a; color: #4CAF50; }
+.quiz-option-btn.wrong   { border-color: #F44336; background: #3a1a1a; color: #F44336; }
+.quiz-feedback {
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 12px 20px;
+  background: #1a2332;
+  border-radius: 8px;
+  max-width: 500px;
+  width: 100%;
+}
+
+/* ── INSIGHT CARD ── */
+.insight-card {
+  max-width: 620px;
+  width: 100%;
+  background: #0d1e2e;
+  border: 1px solid #1565c0;
+  border-left: 4px solid #42a5f5;
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.insight-card.visible { opacity: 1; transform: translateY(0); }
+.insight-icon { font-size: 1.8rem; flex-shrink: 0; line-height: 1; padding-top: 2px; }
+.insight-title { color: #42a5f5; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+.insight-card p { color: #b0bec5; font-size: 0.9rem; line-height: 1.6; margin-top: 6px; }
+.insight-card strong { color: #e8eaf6; }
+.insight-card em { color: #90caf9; font-style: italic; }
+
+/* ── MOBILE ── */
+@media (max-width: 600px) {
+  .slot { min-width: 120px; }
+  .seq-card .base { width: 18px; height: 18px; font-size: 0.65rem; }
+  .sequence { letter-spacing: 1px; }
+  .blast-table th, .blast-table td { padding: 4px; font-size: 0.68rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <h1>&#x1F9EC; DNA DETECTIVES</h1>
+  <span id="round-display"></span>
+  <span id="score-display">Puntos: 0</span>
+</div>
+
+<!-- SCREEN: WELCOME -->
+<div id="screen-welcome" class="screen">
+  <div class="logo">DNA DETECTIVES</div>
+  <p class="subtitle">
+    Compará secuencias de DNA y descubrí cuáles son más parecidas entre sí.<br>
+    Aprenderás sobre <strong>identidad de secuencias</strong> y <strong>alineamiento</strong>.
+  </p>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#4CAF50"></div> A — Adenina</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#F44336"></div> T — Timina</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2196F3"></div> C — Citosina</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#FFC107"></div> G — Guanina</div>
+  </div>
+
+  <div class="rules-box">
+    <h3>Cómo jugar</h3>
+    <ol>
+      <li>Vas a ver una <strong>secuencia de referencia</strong> en pantalla.</li>
+      <li>También verás <strong>3 secuencias misteriosas</strong> que debés comparar con la referencia.</li>
+      <li>Arrastrá las tarjetas para ordenarlas de <strong>más similar</strong> a <strong>menos similar</strong>.</li>
+      <li>Presioná <strong>"Revelar"</strong> para ver el alineamiento real y tu puntaje.</li>
+    </ol>
+  </div>
+
+  <button class="btn btn-primary" onclick="startGame()">Empezar Tutorial</button>
+</div>
+
+<!-- SCREEN: ROUND -->
+<div id="screen-round" class="screen hidden">
+  <div class="round-title" id="round-label"></div>
+  <p class="round-desc" id="round-desc"></p>
+  <div class="tutorial-hint hidden" id="tutorial-hint"></div>
+
+  <div class="ref-box">
+    <div class="label">Secuencia de Referencia</div>
+    <div class="sequence" id="ref-sequence"></div>
+  </div>
+
+  <div id="drag-drop-ui">
+  <p class="ranking-instruction">Arrastrá las tarjetas y ordenalas de <strong>más similar</strong> a <strong>menos similar</strong></p>
+
+  <div class="slots-area">
+    <div class="slot">
+      <div class="slot-label slot-1">1° — Más similar</div>
+      <div class="drop-zone slot-1-zone" id="zone-0" ondragover="onDragOver(event)" ondrop="onDrop(event,0)" ondragleave="onDragLeave(event)"></div>
+    </div>
+    <div class="slot">
+      <div class="slot-label slot-2">2° lugar</div>
+      <div class="drop-zone slot-2-zone" id="zone-1" ondragover="onDragOver(event)" ondrop="onDrop(event,1)" ondragleave="onDragLeave(event)"></div>
+    </div>
+    <div class="slot">
+      <div class="slot-label slot-3">3° — Menos similar</div>
+      <div class="drop-zone slot-3-zone" id="zone-2" ondragover="onDragOver(event)" ondrop="onDrop(event,2)" ondragleave="onDragLeave(event)"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="card-pool" id="card-pool"></div>
+
+  <div id="quiz-ui" class="hidden">
+    <p class="quiz-prompt" id="quiz-prompt"></p>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback hidden" id="quiz-feedback"></div>
+  </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn btn-reveal" id="btn-reveal" onclick="reveal()" disabled>Revelar Resultado</button>
+    <button class="btn btn-secondary hidden" id="btn-next" onclick="nextRound()">Siguiente Ronda &rarr;</button>
+  </div>
+</div>
+
+<!-- SCREEN: BLAST -->
+<div id="screen-blast" class="screen hidden">
+  <div class="round-title">Bonus — Simulador BLASTn</div>
+  <p class="round-desc">
+    Se encontró la siguiente secuencia en una muestra de laboratorio.<br>
+    <strong>Copiala y pegala</strong> en el cuadro de búsqueda para identificarla.
+  </p>
+
+  <div class="blast-terminal" style="max-width:760px;width:100%">
+    <div class="term-title">&#x1F4BB; BLASTn — Nucleotide BLAST</div>
+    <div class="term-sub">National Center for Biotechnology Information (simulado)</div>
+
+    <!-- PHASE 1: Input -->
+    <div id="blast-input-phase">
+      <div style="color:#81c784;font-size:0.78rem;margin-bottom:6px">Secuencia query (formato FASTA):</div>
+      <div class="fasta-box">
+        <div class="fasta-header">>gen_misterioso [organismo desconocido]</div>
+        <div class="fasta-seq" id="blast-fasta-seq">ATCGAATGCATCGATCGAACTTGCATGCAT</div>
+        <button class="copy-btn" id="copy-btn" onclick="copyFasta()">[ copiar ]</button>
+      </div>
+      <div class="blast-textarea-label">Pegá la secuencia aquí para realizar la búsqueda:</div>
+      <textarea id="blast-query" placeholder=">gen_misterioso [organismo desconocido]&#10;ATCGAATGCATCGATCGAACTTGCATGCAT" rows="4"></textarea>
+      <div id="blast-error" class="blast-error hidden"></div>
+      <div style="margin-top:14px">
+        <button class="btn btn-primary" onclick="runBlast()" style="font-family:'Courier New',monospace">[ Ejecutar BLASTn ]</button>
+      </div>
+    </div>
+
+    <!-- PHASE 2: Loading -->
+    <div id="blast-loading-phase" class="hidden">
+      <div class="blast-log" id="blast-log"></div>
+      <div class="blast-progress-bar"><div class="blast-progress-fill" id="blast-progress"></div></div>
+      <div style="color:#388E3C;font-size:0.75rem" id="blast-progress-label">Buscando...</div>
+    </div>
+
+    <!-- PHASE 3: Results -->
+    <div id="blast-results-phase" class="hidden">
+      <div style="color:#4CAF50;margin-bottom:8px">&#x2714; Búsqueda completada.</div>
+      <div style="color:#388E3C;font-size:0.75rem;margin-bottom:12px" id="blast-summary"></div>
+
+      <div class="blast-results-header">Secuencias con alineamientos significativos:</div>
+      <table class="blast-table">
+        <thead>
+          <tr>
+            <th>Descripción</th>
+            <th>Score</th>
+            <th>E-value</th>
+            <th>Identidad</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="blast-table-body"></tbody>
+      </table>
+      <div id="blast-alignments" style="margin-top:8px"></div>
+
+      <div style="margin-top:20px;padding-top:12px;border-top:1px solid #1a3a1a;color:#388E3C;font-size:0.75rem">
+        &#128161; El E-value indica la probabilidad de encontrar ese alineamiento por azar. Cuanto más bajo, más significativo.
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" onclick="showResults()">Ver Resultados Finales &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: RESULTS -->
+<div id="screen-results" class="screen hidden">
+  <div class="final-label">Puntaje Final</div>
+  <div class="final-score" id="final-score"></div>
+  <p style="color:#90caf9;font-size:0.9rem" id="final-rank"></p>
+
+  <div class="concept-box">
+    <h3>¿Qué aprendiste?</h3>
+    <p>
+      La <strong>identidad de secuencia</strong> mide el porcentaje de posiciones donde dos secuencias
+      tienen la misma base. Un 90% de identidad significa que en 9 de cada 10 posiciones coinciden.
+    </p>
+    <p style="margin-top:10px">
+      El <strong>alineamiento</strong> es la forma de comparar dos secuencias posición por posición
+      para encontrar coincidencias (matches) y diferencias (mismatches). Esto es fundamental
+      en bioinformática para comparar genes entre organismos y entender la evolución.
+    </p>
+  </div>
+
+  <div class="concept-box">
+    <h3>¿Por qué importa?</h3>
+    <p>
+      Los científicos comparan secuencias de DNA para descubrir qué tan relacionados están los organismos,
+      identificar genes con funciones similares, o encontrar mutaciones que causan enfermedades.
+      Herramientas como <strong>BLAST</strong> hacen esto con millones de secuencias en segundos.
+    </p>
+  </div>
+
+  <a class="btn btn-secondary" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">
+    Probar el BLASTn real (NCBI) →
+  </a>
+  <button class="btn btn-primary" onclick="restartGame()">Jugar de nuevo</button>
+</div>
+
+<!-- SCORE POPUP -->
+<div class="score-popup" id="score-popup">
+  <h2 id="popup-title">¡Ronda completa!</h2>
+  <div class="points" id="popup-points"></div>
+  <p class="explanation" id="popup-explanation"></p>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// GAME DATA
+// ─────────────────────────────────────────────
+
+const ROUNDS = [
+  {
+    isTutorial: true,
+    label: 'Tutorial',
+    title: 'Gen de práctica (10 bases)',
+    desc: 'Empezamos con secuencias cortas y diferencias bien notorias. Compará cada secuencia con la referencia base por base.',
+    tutorialHint: '💡 Tip: Mirá cuántas bases coinciden con la referencia. Contá los "matches" (bases iguales en la misma posición).',
+    ref: 'ATCGAATGCA',
+    seqs: [
+      { id: 'A', label: 'Secuencia A', seq: 'ATCGAATGCA' }, // 100%
+      { id: 'B', label: 'Secuencia B', seq: 'ATCGAATGTA' }, // 90% (1 diff pos 8: C→T)
+      { id: 'C', label: 'Secuencia C', seq: 'TTCGTTTGCG' }, // 50% (5 diffs)
+    ],
+    insight: {
+      icon: '🧬',
+      title: 'Identidad de secuencia',
+      lines: [
+        'Acabás de calcular <strong>identidad de secuencia</strong>: el porcentaje de posiciones donde dos secuencias tienen la misma base nucleotídica.',
+        'Esta métrica es el punto de partida de toda comparación en bioinformática. En el ejercicio usaste la fórmula más simple posible: <strong>matches / total × 100</strong>. Sencillo, pero poderoso.'
+      ]
+    }
+  },
+  {
+    label: 'Ronda 1 de 2',
+    title: 'Gen de pigmentación (20 bases)',
+    desc: 'Este gen controla la pigmentación. Encontrás variantes similares en distintas personas. ¿Cuál es más parecida a la referencia?',
+    ref: 'ATCGAATGCATCGATCGAAC',
+    seqs: [
+      { id: 'A', label: 'Variante A', seq: 'ATCGAATCCATCGATCTAAC' }, // 2 diffs → 90%
+      { id: 'B', label: 'Variante B', seq: 'AGCGATTCCATTGATTGATC' }, // 6 diffs → 70%
+      { id: 'C', label: 'Variante C', seq: 'TTGGTACGTAACCAACCAGC' }, // 10 diffs → 50%
+    ],
+  },
+  {
+    type: 'quiz',
+    label: 'Ronda 2 de 2',
+    title: 'Calculá la identidad (35 bases)',
+    desc: 'Ahora calculás vos. Mirá cada secuencia, contá los matches con la referencia y elegí el porcentaje correcto.',
+    ref: 'ATCGAATGCATCGATCGAACTTGCATGCATCGAAT',
+    seqs: [
+      { id: 'A', label: 'Organismo A', seq: 'ATCGAATGCATCGATCGAACTTGCATGCATCGACT' },
+      { id: 'B', label: 'Organismo B', seq: 'ATCGAATGCATCAATCGAATTTGCAGGCATCGAAT' },
+      { id: 'C', label: 'Organismo C', seq: 'AGCGAATCCATCGAACGAACTTACATGCATCTAAT' },
+    ],
+    questions: [
+      {
+        seqId: 'A',
+        prompt: '¿Cuál es el porcentaje de identidad entre <strong>Organismo A</strong> y la referencia?',
+        options: ['100%', '97%', '94%', '91%'],
+        correct: 1,
+      },
+      {
+        seqId: 'B',
+        prompt: '¿Y entre <strong>Organismo B</strong> y la referencia?',
+        options: ['94%', '86%', '88%', '91%'],
+        correct: 3,
+      },
+      {
+        seqId: 'C',
+        prompt: '¿Y entre <strong>Organismo C</strong> y la referencia?',
+        options: ['86%', '80%', '83%', '89%'],
+        correct: 0,
+      },
+    ],
+  }
+];
+
+// ─────────────────────────────────────────────
+// BLAST DATA
+// ─────────────────────────────────────────────
+
+const BLAST_QUERY = 'ATCGAATGCATCGATCGAACTTGCATGCAT'; // 30bp
+
+const BLAST_DB = [
+  {
+    org: 'Homo sapiens',
+    desc: 'hemoglobina beta, gen HBB',
+    accession: 'NM_000518',
+    seq: 'ATCGAATGCATCGATCGAACTTGCATGCAT', // 30/30 → 100%
+    score: 60,
+    evalue: '0.0',
+  },
+  {
+    org: 'Pan troglodytes',
+    desc: 'hemoglobina beta, gen HBB',
+    accession: 'XM_003316',
+    seq: 'ATCGAGTGCATCGATCGAATTTGCATTCAT', // 3 diffs → 90%
+    score: 54,
+    evalue: '2e-12',
+  },
+  {
+    org: 'Mus musculus',
+    desc: 'hemoglobina beta-1, gen Hbb-b1',
+    accession: 'NM_008220',
+    seq: 'AGCGAGTGAATCGTTCCAACCTGAATACTT', // 9 diffs → 70%
+    score: 42,
+    evalue: '4e-07',
+  },
+  {
+    org: 'Gallus gallus',
+    desc: 'hemoglobina beta, gen HBB',
+    accession: 'NM_205299',
+    seq: 'TTGGTAAGAACCCAACCAGCCTACGTTCTT', // 15 diffs → 50%
+    score: 30,
+    evalue: '0.003',
+  },
+  {
+    org: 'Drosophila melanogaster',
+    desc: 'globina-1, gen glob1',
+    accession: 'NM_057414',
+    seq: 'TCAGGTTATACTGCGCTGATCTCTAGACGC', // 21 diffs → 30%
+    score: 18,
+    evalue: '8.4',
+  },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+
+let currentRound = -1;
+let score = 0;
+let placement = [null, null, null]; // card id in each zone
+let draggingId = null;
+let revealed = false;
+let quizQIndex = 0;
+let quizAnswered = new Set();
+let quizScore = 0;
+
+// ─────────────────────────────────────────────
+// SEQUENCE UTILS
+// ─────────────────────────────────────────────
+
+function computeIdentity(ref, seq) {
+  let matches = 0;
+  for (let i = 0; i < ref.length; i++) {
+    if (ref[i] === seq[i]) matches++;
+  }
+  return Math.round(matches / ref.length * 100);
+}
+
+function computeDetails(ref, seq) {
+  let matches = 0;
+  for (let i = 0; i < ref.length; i++) {
+    if (ref[i] === seq[i]) matches++;
+  }
+  const total = ref.length;
+  const mismatches = total - matches;
+  const pct = Math.round(matches / total * 100);
+  return { matches, mismatches, total, pct };
+}
+
+function equationHTML(ref, seq) {
+  const { matches, mismatches, total, pct } = computeDetails(ref, seq);
+  return `
+    <div class="equation-box">
+      <div class="eq-counts">
+        <span class="eq-match">✓ ${matches} coincidencias</span>
+        <span class="eq-miss">✗ ${mismatches} diferencias</span>
+        <span class="eq-total">/ ${total} bases</span>
+      </div>
+      <div class="eq-formula">
+        <span>${matches} / ${total} × 100</span>
+        <span style="color:#607d8b">=</span>
+        <span class="eq-result">${pct}% identidad</span>
+      </div>
+    </div>`;
+}
+
+function getSortedOrder(ref, seqs) {
+  // returns array of seq ids sorted by identity desc
+  return [...seqs]
+    .map(s => ({ id: s.id, pct: computeIdentity(ref, s.seq) }))
+    .sort((a, b) => b.pct - a.pct)
+    .map(s => s.id);
+}
+
+function renderSeq(seq, ref = null) {
+  return seq.split('').map((base, i) => {
+    let cls = `base base-${base}`;
+    if (ref) {
+      cls += base === ref[i] ? ' match' : ' mismatch';
+    }
+    return `<span class="${cls}">${base}</span>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// DRAG AND DROP
+// ─────────────────────────────────────────────
+
+function onDragStart(event, id) {
+  draggingId = id;
+  event.target.classList.add('dragging');
+  event.dataTransfer.effectAllowed = 'move';
+}
+
+function onDragEnd(event) {
+  event.target.classList.remove('dragging');
+}
+
+function onDragOver(event) {
+  event.preventDefault();
+  event.currentTarget.classList.add('drag-over');
+}
+
+function onDragLeave(event) {
+  event.currentTarget.classList.remove('drag-over');
+}
+
+function onDrop(event, zoneIndex) {
+  event.preventDefault();
+  event.currentTarget.classList.remove('drag-over');
+  if (!draggingId) return;
+
+  // If card was in another zone, clear it
+  placement = placement.map(p => p === draggingId ? null : p);
+
+  // If zone already has a card, move it back to pool
+  const displaced = placement[zoneIndex];
+  placement[zoneIndex] = draggingId;
+  draggingId = null;
+
+  renderPlacement(displaced);
+  updateRevealButton();
+}
+
+function returnToPool(id) {
+  placement = placement.map(p => p === id ? null : p);
+  renderPlacement();
+  updateRevealButton();
+}
+
+function renderPlacement(displaced = null) {
+  const round = ROUNDS[currentRound];
+  const pool = document.getElementById('card-pool');
+
+  // Determine which cards are in zones
+  const inZone = new Set(placement.filter(Boolean));
+  const poolCards = round.seqs.filter(s => !inZone.has(s.id));
+
+  // Render pool (include displaced card if any)
+  const allPool = displaced
+    ? [...poolCards.filter(s => s.id !== displaced), round.seqs.find(s => s.id === displaced)]
+    : poolCards;
+
+  pool.innerHTML = allPool.map(s => cardHTML(s, round.ref, false)).join('');
+
+  // Render zones
+  for (let i = 0; i < 3; i++) {
+    const zone = document.getElementById(`zone-${i}`);
+    const id = placement[i];
+    if (id) {
+      const s = round.seqs.find(s => s.id === id);
+      zone.innerHTML = cardHTML(s, round.ref, false);
+      zone.classList.add('filled');
+    } else {
+      zone.innerHTML = '';
+      zone.classList.remove('filled');
+    }
+  }
+
+  // Re-attach drag listeners
+  document.querySelectorAll('.seq-card[draggable]').forEach(card => {
+    const id = card.dataset.id;
+    card.addEventListener('dragstart', e => onDragStart(e, id));
+    card.addEventListener('dragend', onDragEnd);
+    card.querySelector('.return-btn')?.addEventListener('click', () => returnToPool(id));
+  });
+}
+
+function cardHTML(s, ref, showAlign) {
+  const pct = showAlign ? computeIdentity(ref, s.seq) : null;
+  const seqHTML = showAlign ? renderSeq(s.seq, ref) : renderSeq(s.seq);
+  const badge = showAlign ? `<div class="identity-badge">${pct}% identidad</div>` : '';
+  const returnBtn = !showAlign && !revealed
+    ? `<button class="return-btn" style="float:right;background:none;border:none;color:#607d8b;cursor:pointer;font-size:0.7rem;margin-top:-2px" title="Devolver al pool">✕</button>`
+    : '';
+  return `
+    <div class="seq-card" draggable="${!revealed}" data-id="${s.id}" ${!revealed ? '' : `style="cursor:default"`}>
+      <div class="card-name">${returnBtn}${s.label}</div>
+      <div class="sequence">${seqHTML}</div>
+      ${badge}
+    </div>`;
+}
+
+function updateRevealButton() {
+  const btn = document.getElementById('btn-reveal');
+  const allFilled = placement.every(p => p !== null);
+  btn.disabled = !allFilled;
+}
+
+// ─────────────────────────────────────────────
+// QUIZ MECHANIC
+// ─────────────────────────────────────────────
+
+function renderQuizCards() {
+  const round = ROUNDS[currentRound];
+  const q = round.questions[quizQIndex];
+  const pool = document.getElementById('card-pool');
+  pool.innerHTML = round.seqs.map(s => {
+    const isActive = s.id === q.seqId;
+    const wasAnswered = quizAnswered.has(s.id);
+    const seqHTML = wasAnswered ? renderSeq(s.seq, round.ref) : renderSeq(s.seq);
+    const badge = wasAnswered ? `<div class="identity-badge">${computeIdentity(round.ref, s.seq)}% identidad</div>` : '';
+    const eq = wasAnswered ? equationHTML(round.ref, s.seq) : '';
+    const border = isActive ? 'border-color:#42a5f5;' : 'opacity:0.35;';
+    return `
+      <div class="seq-card" style="cursor:default;${border}">
+        <div class="card-name">${s.label}</div>
+        <div class="sequence">${seqHTML}</div>
+        ${badge}${eq}
+      </div>`;
+  }).join('');
+}
+
+function showQuizQuestion(qIdx) {
+  quizQIndex = qIdx;
+  const round = ROUNDS[currentRound];
+  const q = round.questions[qIdx];
+  renderQuizCards();
+  document.getElementById('quiz-prompt').innerHTML = q.prompt;
+  document.getElementById('quiz-options').innerHTML = q.options.map((opt, i) =>
+    `<button class="quiz-option-btn" onclick="selectQuizAnswer(${i})">${opt}</button>`
+  ).join('');
+  document.getElementById('quiz-feedback').classList.add('hidden');
+}
+
+function selectQuizAnswer(selectedIdx) {
+  const round = ROUNDS[currentRound];
+  const q = round.questions[quizQIndex];
+  const isCorrect = selectedIdx === q.correct;
+  if (isCorrect) quizScore += 3;
+
+  document.querySelectorAll('.quiz-option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === selectedIdx) btn.classList.add('wrong');
+  });
+
+  quizAnswered.add(q.seqId);
+  renderQuizCards();
+
+  const feedbackEl = document.getElementById('quiz-feedback');
+  feedbackEl.innerHTML = isCorrect
+    ? `<span style="color:#4CAF50;font-weight:700">✓ ¡Correcto!</span> La identidad es ${q.options[q.correct]}.`
+    : `<span style="color:#F44336;font-weight:700">✗ Incorrecto.</span> La respuesta correcta es <strong>${q.options[q.correct]}</strong>.`;
+  feedbackEl.classList.remove('hidden');
+
+  const nextQIdx = quizQIndex + 1;
+  const btnNext = document.getElementById('btn-next');
+  btnNext.classList.remove('hidden');
+
+  if (nextQIdx < round.questions.length) {
+    btnNext.textContent = 'Siguiente pregunta →';
+    btnNext.onclick = () => {
+      feedbackEl.classList.add('hidden');
+      btnNext.classList.add('hidden');
+      showQuizQuestion(nextQIdx);
+    };
+  } else {
+    score += quizScore;
+    updateHeader();
+    showInsight(round);
+    btnNext.textContent = currentRound < ROUNDS.length - 1 ? 'Continuar →' : 'Ver Resultados →';
+    btnNext.onclick = nextRound;
+  }
+}
+
+function showInsight(round) {
+  if (!round.insight) return;
+  const existing = document.getElementById('round-insight');
+  if (existing) existing.remove();
+
+  const card = document.createElement('div');
+  card.id = 'round-insight';
+  card.className = 'insight-card';
+  card.innerHTML = `
+    <div class="insight-icon">${round.insight.icon}</div>
+    <div style="flex:1">
+      <div class="insight-title">${round.insight.title}</div>
+      ${round.insight.lines.map(l => `<p>${l}</p>`).join('')}
+    </div>`;
+
+  const buttonsDiv = document.querySelector('#screen-round > div:last-of-type');
+  buttonsDiv.parentNode.insertBefore(card, buttonsDiv);
+  requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('visible')));
+}
+
+// ─────────────────────────────────────────────
+// GAME FLOW
+// ─────────────────────────────────────────────
+
+function startGame() {
+  currentRound = 0;
+  score = 0;
+  updateHeader();
+  showRound();
+}
+
+function showRound() {
+  revealed = false;
+  placement = [null, null, null];
+  const existing = document.getElementById('round-insight');
+  if (existing) existing.remove();
+  document.getElementById('btn-next').onclick = nextRound;
+  const round = ROUNDS[currentRound];
+
+  document.getElementById('screen-welcome').classList.add('hidden');
+  document.getElementById('screen-results').classList.add('hidden');
+  document.getElementById('screen-round').classList.remove('hidden');
+
+  document.getElementById('round-label').textContent = round.label;
+  document.getElementById('round-desc').textContent = round.desc;
+
+  const hint = document.getElementById('tutorial-hint');
+  if (round.tutorialHint) {
+    hint.textContent = round.tutorialHint;
+    hint.classList.remove('hidden');
+  } else {
+    hint.classList.add('hidden');
+  }
+
+  document.getElementById('ref-sequence').innerHTML = renderSeq(round.ref);
+  document.getElementById('btn-next').classList.add('hidden');
+
+  if (round.type === 'quiz') {
+    document.getElementById('drag-drop-ui').classList.add('hidden');
+    document.getElementById('quiz-ui').classList.remove('hidden');
+    document.getElementById('quiz-feedback').classList.add('hidden');
+    document.getElementById('btn-reveal').classList.add('hidden');
+    quizQIndex = 0;
+    quizAnswered = new Set();
+    quizScore = 0;
+    showQuizQuestion(0);
+  } else {
+    document.getElementById('drag-drop-ui').classList.remove('hidden');
+    document.getElementById('quiz-ui').classList.add('hidden');
+    document.getElementById('btn-reveal').classList.remove('hidden');
+    document.getElementById('btn-reveal').disabled = true;
+
+    const shuffled = [...round.seqs].sort(() => Math.random() - 0.5);
+    const pool = document.getElementById('card-pool');
+    pool.innerHTML = shuffled.map(s => cardHTML(s, round.ref, false)).join('');
+
+    for (let i = 0; i < 3; i++) {
+      const zone = document.getElementById(`zone-${i}`);
+      zone.innerHTML = '';
+      zone.classList.remove('filled');
+    }
+
+    document.querySelectorAll('.seq-card[draggable="true"]').forEach(card => {
+      const id = card.dataset.id;
+      card.addEventListener('dragstart', e => onDragStart(e, id));
+      card.addEventListener('dragend', onDragEnd);
+    });
+  }
+
+  updateHeader();
+}
+
+function reveal() {
+  revealed = true;
+  const round = ROUNDS[currentRound];
+  const correctOrder = getSortedOrder(round.ref, round.seqs);
+
+  // Score this round
+  let roundScore = 0;
+  for (let i = 0; i < 3; i++) {
+    if (placement[i] === correctOrder[i]) {
+      roundScore += 3;
+    } else if (placement.indexOf(correctOrder[i]) !== -1) {
+      // Wrong position but at least it's ranked somewhere
+      roundScore += 0;
+    }
+  }
+  score += roundScore;
+  updateHeader();
+
+  // Show alignment in zones
+  for (let i = 0; i < 3; i++) {
+    const zone = document.getElementById(`zone-${i}`);
+    const id = placement[i];
+    const s = round.seqs.find(s => s.id === id);
+    const isCorrect = id === correctOrder[i];
+    zone.innerHTML = `<div class="seq-card ${isCorrect ? 'correct-place' : 'wrong-place'}" data-id="${s.id}" style="cursor:default">
+      <div class="card-name">${s.label} ${isCorrect ? '✓' : '✗'}</div>
+      <div class="sequence">${renderSeq(s.seq, round.ref)}</div>
+      ${equationHTML(round.ref, s.seq)}
+    </div>`;
+  }
+
+  // Show correct order in pool area as reference
+  const pool = document.getElementById('card-pool');
+  pool.innerHTML = `<div style="width:100%;text-align:center;color:#607d8b;font-size:0.8rem;padding:4px">
+    Orden correcto: ${correctOrder.map((id, i) => {
+      const s = round.seqs.find(s => s.id === id);
+      const pct = computeIdentity(round.ref, s.seq);
+      return `<strong style="color:#e8eaf6">${i + 1}° ${s.label}</strong> (${pct}%)`;
+    }).join(' &rarr; ')}
+  </div>`;
+
+  // Score popup
+  const popup = document.getElementById('score-popup');
+  document.getElementById('popup-title').textContent =
+    roundScore === 9 ? '¡Perfecto!' : roundScore >= 6 ? '¡Muy bien!' : roundScore >= 3 ? '¡Bien!' : 'Seguí practicando';
+  document.getElementById('popup-points').textContent = `+${roundScore} pts`;
+  document.getElementById('popup-explanation').textContent =
+    `Acertaste ${roundScore / 3} de 3 posiciones. Total: ${score} puntos.`;
+  popup.classList.add('show');
+
+  // Hide reveal, show next
+  document.getElementById('btn-reveal').classList.add('hidden');
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.classList.remove('hidden');
+  nextBtn.textContent = currentRound < ROUNDS.length - 1 ? 'Siguiente Ronda →' : 'Ver Resultados →';
+
+  setTimeout(() => popup.classList.remove('show'), 2800);
+  setTimeout(() => showInsight(round), 600);
+}
+
+function nextRound() {
+  currentRound++;
+  if (currentRound >= ROUNDS.length) {
+    showBlast();
+  } else {
+    showRound();
+  }
+}
+
+// ─────────────────────────────────────────────
+// BLAST SIMULATOR
+// ─────────────────────────────────────────────
+
+function showBlast() {
+  document.getElementById('screen-round').classList.add('hidden');
+  document.getElementById('screen-blast').classList.remove('hidden');
+  document.getElementById('round-display').textContent = 'BLASTn';
+  // Reset phases
+  document.getElementById('blast-input-phase').classList.remove('hidden');
+  document.getElementById('blast-loading-phase').classList.add('hidden');
+  document.getElementById('blast-results-phase').classList.add('hidden');
+  document.getElementById('blast-error').classList.add('hidden');
+  document.getElementById('blast-query').value = '';
+}
+
+function copyFasta() {
+  const header = '>gen_misterioso [organismo desconocido]';
+  const seq = BLAST_QUERY;
+  navigator.clipboard.writeText(`${header}\n${seq}`).catch(() => {});
+  const btn = document.getElementById('copy-btn');
+  btn.textContent = '[ ✓ copiado ]';
+  btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = '[ copiar ]'; btn.classList.remove('copied'); }, 2000);
+}
+
+function parseQueryInput(raw) {
+  const lines = raw.trim().split('\n');
+  const seqLines = lines.filter(l => !l.startsWith('>'));
+  return seqLines.join('').replace(/\s/g, '').toUpperCase();
+}
+
+function runBlast() {
+  const raw = document.getElementById('blast-query').value;
+  const parsed = parseQueryInput(raw);
+  const errEl = document.getElementById('blast-error');
+
+  if (!parsed) {
+    errEl.textContent = 'Error: el cuadro está vacío. Copiá y pegá la secuencia FASTA.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (parsed !== BLAST_QUERY) {
+    errEl.textContent = `Error: la secuencia ingresada no coincide. Verificá que copiaste el texto completo.\nSe ingresó: ${parsed.slice(0, 40)}${parsed.length > 40 ? '...' : ''}`;
+    errEl.style.whiteSpace = 'pre';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  errEl.classList.add('hidden');
+  startBlastLoading();
+}
+
+function startBlastLoading() {
+  document.getElementById('blast-input-phase').classList.add('hidden');
+  const loadPhase = document.getElementById('blast-loading-phase');
+  loadPhase.classList.remove('hidden');
+
+  const steps = [
+    '$ blastn -query gen_misterioso.fa -db nt -remote',
+    'Conectando con NCBI...',
+    'Inicializando base de datos (58.421.304 secuencias)...',
+    'Buscando alineamientos significativos...',
+    'Extendiendo hits...',
+    'Calculando E-values...',
+    'Ordenando resultados por score...',
+    '¡Búsqueda completada! 5 alineamientos encontrados.',
+  ];
+
+  const logEl = document.getElementById('blast-log');
+  logEl.innerHTML = steps.map((s, i) => `<div class="log-step" id="log-${i}">$ ${s}</div>`).join('');
+  const bar = document.getElementById('blast-progress');
+  const label = document.getElementById('blast-progress-label');
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < steps.length) {
+      document.getElementById(`log-${i}`).classList.add('visible');
+      bar.style.width = `${Math.round((i + 1) / steps.length * 100)}%`;
+      label.textContent = `${Math.round((i + 1) / steps.length * 100)}% completado`;
+      i++;
+    } else {
+      clearInterval(interval);
+      setTimeout(showBlastResults, 400);
+    }
+  }, 280);
+}
+
+function buildAlignmentRows(query, subj) {
+  const len = query.length;
+  const matchLine = query.split('').map((b, i) => b === subj[i] ? '|' : ' ').join('');
+  const chunkSize = 60;
+  let rows = '';
+  for (let start = 0; start < len; start += chunkSize) {
+    const end = Math.min(start + chunkSize, len);
+    const qChunk = query.slice(start, end);
+    const mChunk = matchLine.slice(start, end);
+    const sChunk = subj.slice(start, end);
+    // color the match line
+    const mColored = mChunk.split('').map(c =>
+      c === '|'
+        ? `<span style="color:#4CAF50">|</span>`
+        : `<span style="color:#263547"> </span>`
+    ).join('');
+    // color query/subj characters
+    const qColored = qChunk.split('').map((b, i) => {
+      const pos = start + i;
+      const match = b === subj[pos];
+      return `<span style="color:${match ? '#e8eaf6' : '#ef9a9a'}">${b}</span>`;
+    }).join('');
+    const sColored = sChunk.split('').map((b, i) => {
+      const pos = start + i;
+      const match = b === query[pos];
+      return `<span style="color:${match ? '#e8eaf6' : '#ef9a9a'}">${b}</span>`;
+    }).join('');
+    rows += `
+      <div class="aln-row"><span class="aln-tag">Query</span><span class="aln-pos">${start + 1}</span><span class="aln-seq">${qColored}</span><span style="color:#4a6f4a;font-family:'Courier New',monospace;margin-left:8px">${end}</span></div>
+      <div class="aln-row"><span class="aln-tag">      </span><span class="aln-pos">  </span><span class="aln-seq">${mColored}</span></div>
+      <div class="aln-row"><span class="aln-tag">Sbjct</span><span class="aln-pos">${start + 1}</span><span class="aln-seq">${sColored}</span><span style="color:#4a6f4a;font-family:'Courier New',monospace;margin-left:8px">${end}</span></div>
+      <div style="height:6px"></div>`;
+  }
+  return rows;
+}
+
+function showBlastResults() {
+  document.getElementById('blast-loading-phase').classList.add('hidden');
+  const resultsPhase = document.getElementById('blast-results-phase');
+  resultsPhase.classList.remove('hidden');
+
+  document.getElementById('blast-summary').textContent =
+    `Query: >gen_misterioso [organismo desconocido]   Longitud: ${BLAST_QUERY.length} bp   Base de datos: nt`;
+
+  const tbody = document.getElementById('blast-table-body');
+  const alignDiv = document.getElementById('blast-alignments');
+  tbody.innerHTML = '';
+  alignDiv.innerHTML = '';
+
+  BLAST_DB.forEach((hit, idx) => {
+    const { matches, total, pct } = computeDetails(BLAST_QUERY, hit.seq);
+    const idClass = pct >= 80 ? 'blast-identity' : pct >= 50 ? 'blast-identity mid' : 'blast-identity low';
+
+    // Table row
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="blast-org">${hit.org}</span><br><span style="color:#607d8b;font-size:0.7rem">${hit.desc} [${hit.accession}]</span></td>
+      <td class="blast-score">${hit.score}</td>
+      <td class="blast-evalue">${hit.evalue}</td>
+      <td class="${idClass}">${matches}/${total} (${pct}%)</td>
+      <td><button class="blast-detail-btn" onclick="toggleAlignment(${idx})">[ver alineamiento]</button></td>`;
+    tbody.appendChild(tr);
+
+    // Alignment panel
+    const { matches: m, mismatches: mm } = computeDetails(BLAST_QUERY, hit.seq);
+    const panel = document.createElement('div');
+    panel.className = 'blast-alignment';
+    panel.id = `aln-${idx}`;
+    panel.innerHTML = `
+      <div class="aln-score">
+        Score = ${hit.score} bits &nbsp;|&nbsp; E-value = ${hit.evalue} &nbsp;|&nbsp;
+        Identidades = ${m}/${BLAST_QUERY.length} (${pct}%) &nbsp;|&nbsp;
+        Diferencias = ${mm}/${BLAST_QUERY.length} (${Math.round(mm / BLAST_QUERY.length * 100)}%)
+      </div>
+      ${buildAlignmentRows(BLAST_QUERY, hit.seq)}`;
+    alignDiv.appendChild(panel);
+  });
+}
+
+function toggleAlignment(idx) {
+  const panel = document.getElementById(`aln-${idx}`);
+  panel.classList.toggle('open');
+  const btn = document.querySelector(`#blast-table-body tr:nth-child(${idx + 1}) .blast-detail-btn`);
+  btn.textContent = panel.classList.contains('open') ? '[ocultar]' : '[ver alineamiento]';
+}
+
+function showResults() {
+  document.getElementById('screen-blast').classList.add('hidden');
+  document.getElementById('screen-round').classList.add('hidden');
+  document.getElementById('screen-results').classList.remove('hidden');
+
+  const maxScore = ROUNDS.length * 9;
+  document.getElementById('final-score').textContent = `${score} / ${maxScore}`;
+
+  const pct = score / maxScore;
+  let rank;
+  if (pct >= 0.9) rank = '¡Excelente! Sos un detective del DNA.';
+  else if (pct >= 0.7) rank = '¡Muy bien! Tenés buen ojo para las secuencias.';
+  else if (pct >= 0.5) rank = 'Bien. Con práctica vas a dominar el alineamiento.';
+  else rank = 'Seguí practicando — ¡la bioinformática se aprende con paciencia!';
+
+  document.getElementById('final-rank').textContent = rank;
+  updateHeader();
+}
+
+function restartGame() {
+  document.getElementById('screen-results').classList.add('hidden');
+  document.getElementById('screen-blast').classList.add('hidden');
+  document.getElementById('screen-welcome').classList.remove('hidden');
+}
+
+function updateHeader() {
+  document.getElementById('score-display').textContent = `Puntos: ${score}`;
+  if (currentRound >= 0 && currentRound < ROUNDS.length) {
+    document.getElementById('round-display').textContent = ROUNDS[currentRound].label;
+  } else {
+    document.getElementById('round-display').textContent = '';
+  }
+}
+</script>
+</body>
+</html>
